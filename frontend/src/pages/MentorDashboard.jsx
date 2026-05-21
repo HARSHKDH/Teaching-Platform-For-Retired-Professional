@@ -122,7 +122,7 @@ export default function MentorDashboard() {
                     <Edit size={14} /> Manage
                   </button>
                   {batch.status === 'active' && (
-                    <button className="btn-primary" style={{ padding: '8px 16px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <button onClick={() => navigate(`/live-session?batch=${encodeURIComponent(batch.title)}`)} className="btn-primary" style={{ padding: '8px 16px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Play size={14} /> Go Live
                     </button>
                   )}
@@ -217,7 +217,7 @@ export default function MentorDashboard() {
                 </div>
                 <h3 style={{ fontFamily: 'Poppins', fontWeight: 700, fontSize: 22, marginBottom: 10 }}>Start Live Session</h3>
                 <p style={{ color: '#94a3b8', marginBottom: 24, lineHeight: 1.6 }}>Go live instantly with WebRTC video + screen share for your enrolled students</p>
-                <button onClick={() => toast.success('Live session starting! (WebRTC integration required)')} className="btn-primary" style={{ background: 'linear-gradient(135deg, #ef4444, #dc2626)', boxShadow: '0 4px 20px rgba(239,68,68,0.35)' }}>
+                <button onClick={() => navigate('/live-session?batch=Strategic+Leadership+from+the+Battlefield')} className="btn-primary" style={{ background: 'linear-gradient(135deg, #ef4444, #dc2626)', boxShadow: '0 4px 20px rgba(239,68,68,0.35)' }}>
                   🔴 Go Live Now
                 </button>
               </div>

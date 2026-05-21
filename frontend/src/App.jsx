@@ -14,6 +14,9 @@ import PendingVerification from './pages/PendingVerification';
 import SahayakPage from './pages/SahayakPage';
 import LegacyProjectsPage from './pages/LegacyProjectsPage';
 import ReverseMentorPage from './pages/ReverseMentorPage';
+import LiveSessionRoom from './pages/LiveSessionRoom';
+import LibraryPage from './pages/LibraryPage';
+import VentRoomPage from './pages/VentRoomPage';
 
 const ProtectedRoute = ({ children, requireRole }) => {
   const { user, loading } = useAuth();
@@ -51,6 +54,11 @@ const AppRoutes = () => {
       <Route path="/sahayak" element={<ProtectedRoute requireRole="student"><SahayakPage /></ProtectedRoute>} />
       <Route path="/legacy-projects" element={<ProtectedRoute><LegacyProjectsPage /></ProtectedRoute>} />
       <Route path="/reverse-mentor" element={<ProtectedRoute><ReverseMentorPage /></ProtectedRoute>} />
+
+      {/* New platform features */}
+      <Route path="/live-session" element={<ProtectedRoute><LiveSessionRoom /></ProtectedRoute>} />
+      <Route path="/library" element={<ProtectedRoute><LibraryPage /></ProtectedRoute>} />
+      <Route path="/vent-room" element={<ProtectedRoute><VentRoomPage /></ProtectedRoute>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

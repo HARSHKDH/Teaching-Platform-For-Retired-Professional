@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, BookOpen, Heart, Star, Users, Award, TrendingUp, Bell, LogOut, ChevronRight, Play, Clock, Filter } from 'lucide-react';
+import { Search, BookOpen, Heart, Star, Users, Award, TrendingUp, Bell, LogOut, ChevronRight, Play, Clock, Filter, Library } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const CATEGORIES = ['All', 'Tech & AI', 'Civil Services', 'Life Skills', 'Business', 'Arts', 'Science', 'Finance', 'Mental Wellness'];
@@ -45,6 +45,7 @@ export default function StudentDashboard() {
   const tabs = [
     { id: 'discover', label: 'Discover Mentors', icon: '🔍' },
     { id: 'mylearning', label: 'My Learning', icon: '📚' },
+    { id: 'library', label: 'Library', icon: '📖' },
     { id: 'sahayak', label: 'Sahayak Wellness', icon: '💚' },
   ];
 
@@ -156,6 +157,40 @@ export default function StudentDashboard() {
           </div>
         )}
 
+        {/* LIBRARY TAB */}
+        {activeTab === 'library' && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+              <h2 style={{ fontFamily: 'Poppins', fontSize: 24, fontWeight: 700 }}>📖 Knowledge Library</h2>
+              <button onClick={() => navigate('/library')} className="btn-primary" style={{ fontSize: 14, padding: '10px 20px' }}>Open Full Library →</button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 24 }}>
+              {[
+                { icon: '📋', title: 'UPSC Strategy Guide 2026', author: 'Shri T.N. Seshan', type: 'PDF', free: true },
+                { icon: '🤖', title: 'Machine Learning for Beginners', author: 'Dr. Ashok Kumar', type: 'Video Series', free: true },
+                { icon: '💚', title: 'Stress Management Handbook', author: 'Dr. Priya Nambiar', type: 'PDF', free: true },
+              ].map(r => (
+                <div key={r.title} className="glass card-hover" style={{ padding: 20, cursor: 'pointer' }} onClick={() => navigate('/library')}>
+                  <div style={{ fontSize: 32, marginBottom: 12 }}>{r.icon}</div>
+                  <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6, color: '#e2e8f0', lineHeight: 1.4 }}>{r.title}</div>
+                  <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 10 }}>by {r.author}</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 11, background: 'rgba(37,99,235,.2)', border: '1px solid rgba(37,99,235,.3)', borderRadius: 5, padding: '2px 8px', color: '#60a5fa', fontWeight: 600 }}>{r.type}</span>
+                    {r.free && <span style={{ fontSize: 11, color: '#10B981', fontWeight: 600 }}>✓ Free</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="glass" style={{ padding: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>📚 9+ curated resources</div>
+                <div style={{ color: '#94a3b8', fontSize: 13 }}>PDFs, videos, and guides from verified expert mentors</div>
+              </div>
+              <button onClick={() => navigate('/library')} className="btn-primary" style={{ fontSize: 14 }}>Browse All Resources →</button>
+            </div>
+          </div>
+        )}
+
         {/* MY LEARNING TAB */}
         {activeTab === 'mylearning' && (
           <div>
@@ -229,15 +264,15 @@ export default function StudentDashboard() {
             {/* Quick access cards */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
               {[
-                { icon: '🧑‍⚕️', title: 'Book a Psychologist', desc: 'Free 15-min check-in with certified counselors', btn: 'Book Session', color: '#2563EB' },
-                { icon: '🗣️', title: 'Anonymous Vent Room', desc: 'AI-moderated safe space to express and heal', btn: 'Enter Room', color: '#7c3aed' },
-                { icon: '📚', title: 'Resource Library', desc: 'Guides on stress, anxiety, and student wellbeing', btn: 'Explore', color: '#10B981' },
+                { icon: '🧑‍⚕️', title: 'Book a Psychologist', desc: 'Free 15-min check-in with certified counselors', btn: 'Book Session', color: '#2563EB', action: () => navigate('/sahayak') },
+                { icon: '🗣️', title: 'Anonymous Vent Room', desc: 'AI-moderated safe space to express and heal', btn: 'Enter Room', color: '#7c3aed', action: () => navigate('/vent-room') },
+                { icon: '📚', title: 'Resource Library', desc: 'Guides on stress, anxiety, and student wellbeing', btn: 'Explore', color: '#10B981', action: () => navigate('/library') },
               ].map(card => (
-                <div key={card.title} className="glass card-hover" style={{ padding: 28, textAlign: 'center' }}>
+                <div key={card.title} className="glass card-hover" style={{ padding: 28, textAlign: 'center', cursor: 'pointer' }} onClick={card.action}>
                   <div style={{ fontSize: 44, marginBottom: 14 }}>{card.icon}</div>
                   <h3 style={{ fontWeight: 700, marginBottom: 8, fontSize: 16 }}>{card.title}</h3>
                   <p style={{ color: '#94a3b8', fontSize: 13, marginBottom: 20, lineHeight: 1.6 }}>{card.desc}</p>
-                  <button style={{ background: `rgba(${card.color === '#2563EB' ? '37,99,235' : card.color === '#7c3aed' ? '124,58,237' : '16,185,129'}, 0.2)`, border: `1px solid ${card.color}40`, borderRadius: 10, padding: '10px 20px', color: card.color, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+                  <button onClick={card.action} style={{ background: `rgba(${card.color === '#2563EB' ? '37,99,235' : card.color === '#7c3aed' ? '124,58,237' : '16,185,129'}, 0.2)`, border: `1px solid ${card.color}40`, borderRadius: 10, padding: '10px 20px', color: card.color, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
                     {card.btn}
                   </button>
                 </div>

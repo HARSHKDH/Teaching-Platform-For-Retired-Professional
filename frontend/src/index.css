@@ -1,6 +1,6 @@
-@import "tailwindcss";
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;600;700;800&display=swap');
+
+@import "tailwindcss";
 
 :root {
   --primary: #1E3A8A;
@@ -129,6 +129,7 @@ h1, h2, h3, h4 {
   font-size: 15px;
   transition: all 0.3s ease;
   outline: none;
+  font-family: 'Inter', sans-serif;
 }
 
 .input-field::placeholder {
@@ -139,6 +140,34 @@ h1, h2, h3, h4 {
   border-color: #2563EB;
   background: rgba(37, 99, 235, 0.08);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Fix select element — browser default is white background */
+select.input-field,
+.input-field[type="select"],
+select {
+  background-color: #1e293b;
+  color: white;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+select.input-field option,
+select option {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+/* Datetime-local input fix */
+input[type="datetime-local"].input-field,
+input[type="date"].input-field,
+input[type="time"].input-field {
+  color-scheme: dark;
 }
 
 /* Card hover effect */
