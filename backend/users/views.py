@@ -46,14 +46,14 @@ class MentorListView(generics.ListAPIView):
         category = self.request.query_params.get('category')
         search = self.request.query_params.get('search')
         if category and category != 'All':
-            qs = qs.filter(expertise_areas__contains=category)
+            qs = qs.filter(expertise_areas__icontains=category)
         if search:
             qs = qs.filter(first_name__icontains=search) | qs.filter(last_name__icontains=search) | qs.filter(bio__icontains=search)
         return qs
 
 
 class MentorDetailView(generics.RetrieveAPIView):
-    serializer_class = UserSerializer
+    serializer_class = MentorListSerializer
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):

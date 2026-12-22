@@ -1,5 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from django.contrib.auth.password_validation import validate_password
+from uuid import uuid4
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 User = get_user_model()
@@ -15,7 +17,7 @@ class UserSerializer(serializers.ModelSerializer):
                   'years_experience', 'last_organization', 'education', 'expertise_areas',
                   'verification_status', 'badge_level', 'karma_points',
                   'goals', 'interests', 'education_level', 'date_joined']
-        read_only_fields = ['id', 'date_joined', 'verification_status', 'karma_points']
+        read_only_fields = ['id', 'date_joined', 'verification_status', 'karma_points', 'user_type', 'badge_level']
 
     def get_full_name(self, obj):
         return obj.get_full_name()
@@ -32,6 +34,9 @@ class RegisterSerializer(serializers.ModelSerializer):
                   'education', 'expertise_areas', 'goals', 'interests', 'education_level', 'location']
 
     def validate(self, data):
+        if data.get('user_type', 'student') not in ('student', 'mentor'):
+            raise serializers.ValidationError({'user_type': 'Only student or mentor registration is supported.'})
+        validate_password(data['password'])
         if data['password'] != data.pop('confirm_password'):
             raise serializers.ValidationError({'confirm_password': 'Passwords do not match'})
         if data.get('user_type') == 'mentor':
@@ -51,7 +56,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             validated_data['verification_status'] = 'approved'
         # Auto-generate username from email
         email = validated_data['email']
-        validated_data['username'] = email.split('@')[0] + str(User.objects.count())
+        validated_data['username'] = uuid4().hex
         user = User(**validated_data)
         user.set_password(password)
         user.save()

@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from django.contrib.auth import get_user_model
 from django.http import HttpResponse
+from rest_framework.exceptions import PermissionDenied
 from .models import Batch, Content, Enrollment, Progress
 from .serializers import BatchSerializer, BatchDetailSerializer, EnrollmentSerializer
 
@@ -34,12 +35,21 @@ class BatchListView(generics.ListCreateAPIView):
         return qs.select_related('mentor')
 
     def perform_create(self, serializer):
+        if self.request.user.user_type != "mentor" or self.request.user.verification_status != "approved":
+            raise PermissionDenied("Only approved mentors can create batches.")
         serializer.save(mentor=self.request.user)
 
 
 class BatchDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = BatchDetailSerializer
-    queryset = Batch.objects.all()
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_authenticated and user.user_type == "mentor" and user.verification_status == "approved":
+            if self.request.method == "GET":
+                from django.db.models import Q
+                return Batch.objects.filter(Q(is_published=True) | Q(mentor=user))
+            return Batch.objects.filter(mentor=user)
+        return Batch.objects.filter(is_published=True) if self.request.method == "GET" else Batch.objects.none()
 
     def get_permissions(self):
         if self.request.method == 'GET':
@@ -55,10 +65,16 @@ def enroll_batch(request, pk):
     except Batch.DoesNotExist:
         return Response({'error': 'Batch not found'}, status=status.HTTP_404_NOT_FOUND)
 
+    if request.user.user_type != 'student':
+        return Response({'error': 'Only students may enroll'}, status=403)
+    if batch.price != 0:
+        return Response({'error': 'Paid enrollments are not enabled'}, status=503)
+    if batch.enrolled_count >= batch.max_students:
+        return Response({'error': 'Batch is full'}, status=409)
     enrollment, created = Enrollment.objects.get_or_create(
         student=request.user,
         batch=batch,
-        defaults={'payment_status': 'pending'}
+        defaults={'payment_status': 'completed'}
     )
     if not created:
         return Response({'error': 'Already enrolled'}, status=status.HTTP_400_BAD_REQUEST)
@@ -105,10 +121,8 @@ def download_certificate(request, pk):
     except Enrollment.DoesNotExist:
         return Response({'error': 'Not found'}, status=404)
         
-    # Mark as completed for demo purposes
-    enrollment.certificate_issued = True
-    enrollment.completion_percentage = 100
-    enrollment.save()
+    if enrollment.payment_status != "completed" or enrollment.completion_percentage < 100:
+        return Response({"error": "Complete the course before downloading a certificate."}, status=403)
     
     if not canvas:
         return Response({'error': 'PDF generation not available'}, status=500)
@@ -143,6 +157,8 @@ def download_certificate(request, pk):
     
     c.showPage()
     c.save()
+    enrollment.certificate_issued = True
+    enrollment.save(update_fields=["certificate_issued"])
     
     buffer.seek(0)
     response = HttpResponse(buffer.getvalue(), content_type='application/pdf')
