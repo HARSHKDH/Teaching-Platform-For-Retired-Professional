@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -20,12 +20,12 @@ api.interceptors.response.use(
       const refresh = localStorage.getItem('vridhi_refresh');
       if (refresh) {
         try {
-          const { data } = await axios.post('/api/auth/token/refresh/', { refresh });
+          const { data } = await axios.post((import.meta.env.VITE_API_BASE_URL || '/api') + '/auth/token/refresh/', { refresh });
           localStorage.setItem('vridhi_token', data.access);
           original.headers.Authorization = `Bearer ${data.access}`;
           return api(original);
         } catch {
-          localStorage.clear();
+          ['vridhi_token', 'vridhi_refresh', 'vridhi_user'].forEach(key => localStorage.removeItem(key));
           window.location.href = '/login';
         }
       }

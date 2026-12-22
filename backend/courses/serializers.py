@@ -31,7 +31,14 @@ class BatchSerializer(serializers.ModelSerializer):
 
 
 class BatchDetailSerializer(BatchSerializer):
-    contents = ContentSerializer(many=True, read_only=True)
+    contents = serializers.SerializerMethodField()
+
+    def get_contents(self, obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        permitted = user and user.is_authenticated and (obj.mentor_id == user.id or obj.enrollments.filter(student=user, payment_status="completed").exists())
+        contents = obj.contents.all() if permitted else obj.contents.filter(is_preview=True)
+        return ContentSerializer(contents, many=True).data
 
     class Meta(BatchSerializer.Meta):
         fields = BatchSerializer.Meta.fields + ['contents']

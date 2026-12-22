@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
+import { authAPI } from '../api';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -23,28 +24,13 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      // Mock login — replace with authAPI.login(form)
-      await new Promise(r => setTimeout(r, 1000));
-
-      // Demo: detect role from email
-      let role = 'student';
-      let verStatus = 'approved';
-      if (form.email.includes('mentor')) { role = 'mentor'; }
-      if (form.email.includes('pending')) { role = 'mentor'; verStatus = 'pending'; }
-      if (form.email.includes('admin')) { role = 'admin'; }
-
-      const mockUser = {
-        id: 1, first_name: 'Demo', last_name: 'User',
-        email: form.email, user_type: role,
-        verification_status: verStatus,
-        badge_level: role === 'mentor' ? 'Gold Mentor' : null,
-        karma_points: 450,
-      };
-
-      login(mockUser, 'mock_token_' + Date.now(), 'mock_refresh');
+      const { data } = await authAPI.login(form);
+      const role = data.user.user_type;
+      const verStatus = data.user.verification_status;
+      login(data.user, data.access, data.refresh);
       toast.success(`Welcome back! 👋`);
 
-      if (role === 'mentor' && verStatus === 'pending') navigate('/pending-verification');
+      if (role === 'mentor' && verStatus !== 'approved') navigate('/pending-verification');
       else if (role === 'mentor') navigate('/mentor/dashboard');
       else if (role === 'admin') navigate('/admin/dashboard');
       else navigate('/student/dashboard');
@@ -66,11 +52,6 @@ export default function LoginPage() {
         </div>
 
         <div className="glass" style={{ padding: 36 }}>
-          {/* Demo hint */}
-          <div style={{ background: 'rgba(37,99,235,0.1)', border: '1px solid rgba(37,99,235,0.25)', borderRadius: 10, padding: '10px 14px', marginBottom: 24, fontSize: 12, color: '#94a3b8' }}>
-            💡 Demo: use <code style={{ color: '#60a5fa' }}>student@demo.com</code>, <code style={{ color: '#F59E0B' }}>mentor@demo.com</code>, or <code style={{ color: '#a78bfa' }}>admin@demo.com</code> with any password
-          </div>
-
           <form onSubmit={handleLogin}>
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: 'block', fontSize: 13, color: '#94a3b8', marginBottom: 6, fontWeight: 500 }}>Email Address</label>

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Eye, EyeOff, Upload, CheckCircle, AlertCircle, X, ArrowLeft, ArrowRight, User, Briefcase, GraduationCap, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
+import { authAPI } from '../api';
 
 const CATEGORIES = ['Technology & AI', 'Civil Services', 'Life Skills', 'Business & Finance', 'Arts & Culture', 'Mental Wellness', 'Science & Research', 'Education'];
 const DOC_TYPES = [
@@ -45,7 +46,7 @@ export default function SignupPage() {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) { toast.error('File must be under 10MB'); return; }
     setUploadedDocs(d => ({ ...d, [docKey]: file }));
-    toast.success(`${file.name} uploaded!`);
+    toast.success(`${file.name} selected.`);
   };
 
   const validateStep = () => {
@@ -83,25 +84,23 @@ export default function SignupPage() {
     if (!validateStep()) return;
     setLoading(true);
     try {
-      // Simulate API call — replace with real authAPI.signup call
-      await new Promise(r => setTimeout(r, 1500));
-      const mockUser = {
-        id: Date.now(), first_name: form.first_name, last_name: form.last_name,
-        email: form.email, user_type: role,
-        verification_status: role === 'mentor' ? 'pending' : 'approved',
-        badge_level: role === 'mentor' ? 'Bronze Sage' : null,
-        karma_points: 0,
-      };
       if (role === 'mentor') {
-        toast.success('Application submitted! You\'ll be notified once verified.');
-        login(mockUser, 'mock_token_' + Date.now(), 'mock_refresh');
-        navigate('/pending-verification');
-      } else {
-        toast.success(`Welcome to Vridhi, ${form.first_name}! 🌱`);
-        login(mockUser, 'mock_token_' + Date.now(), 'mock_refresh');
-        navigate('/student/dashboard');
+        toast.error('Mentor document submission is not configured yet. Your files were not uploaded.');
+        return;
       }
-    } catch (err) {
+      const payload = {
+        first_name: form.first_name, last_name: form.last_name, email: form.email,
+        password: form.password, confirm_password: form.confirm_password,
+        user_type: 'student', phone: form.phone, location: form.location,
+        goals: form.goals, interests: form.interests.split(',').map(x => x.trim()).filter(Boolean),
+        education_level: form.education_level
+      };
+      await authAPI.signup(payload);
+      const { data } = await authAPI.login({ email: form.email, password: form.password });
+      login(data.user, data.access, data.refresh);
+      toast.success('Account created.');
+      navigate('/student/dashboard');
+    } catch {
       toast.error('Signup failed. Please try again.');
     } finally {
       setLoading(false);

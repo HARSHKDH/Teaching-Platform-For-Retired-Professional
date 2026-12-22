@@ -136,3 +136,7 @@ A typical journey through the platform:
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Deployment readiness (partial)
+The student login and registration now use the real API. Production must provide DJANGO_SECRET_KEY, DATABASE_URL (persistent Postgres), DJANGO_ALLOWED_HOSTS and CORS_ALLOWED_ORIGINS. Frontend builds can set VITE_API_BASE_URL to the actual backend HTTPS origin plus /api. Run backend with `sh start.sh`. For local tests set DJANGO_DEBUG=true and a local DJANGO_SECRET_KEY. Paid checkout explicitly returns 503 until an actual gateway is configured; no payment request is made. Mentor document upload, many dashboard actions and demo-only features still require genuine implementation and durable, appropriately private storage before public deployment. Do not treat build success as full functionality.

@@ -23,10 +23,10 @@ const ProtectedRoute = ({ children, requireRole }) => {
   if (loading) return <div className="flex items-center justify-center h-screen"><div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" /></div>;
   if (!user) return <Navigate to="/login" replace />;
   if (requireRole && user.user_type !== requireRole) {
-    if (user.user_type === 'mentor' && user.verification_status === 'pending') return <Navigate to="/pending-verification" replace />;
+    if (user.user_type === 'mentor' && user.verification_status !== 'approved') return <Navigate to="/pending-verification" replace />;
     return <Navigate to={`/${user.user_type}/dashboard`} replace />;
   }
-  if (user.user_type === 'mentor' && user.verification_status === 'pending' && requireRole !== 'pending') {
+  if (user.user_type === 'mentor' && user.verification_status !== 'approved' && requireRole !== 'pending') {
     return <Navigate to="/pending-verification" replace />;
   }
   return children;
@@ -37,7 +37,7 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={!user ? <LoginPage /> : <Navigate to={user.user_type === 'mentor' && user.verification_status === 'pending' ? '/pending-verification' : `/${user.user_type}/dashboard`} replace />} />
+      <Route path="/login" element={!user ? <LoginPage /> : <Navigate to={user.user_type === 'mentor' && user.verification_status !== 'approved' ? '/pending-verification' : `/${user.user_type}/dashboard`} replace />} />
       <Route path="/signup" element={!user ? <SignupPage /> : <Navigate to="/login" replace />} />
       <Route path="/pending-verification" element={<PendingVerification />} />
 
