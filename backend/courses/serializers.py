@@ -19,9 +19,19 @@ class BatchSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Batch
-        fields = ['id', 'title', 'description', 'category', 'price', 'start_date',
+        fields = ['id', 'mentor', 'title', 'description', 'category', 'price', 'start_date',
                   'duration_weeks', 'max_students', 'is_published', 'thumbnail',
                   'mentor_name', 'mentor_badge', 'enrolled_count', 'average_rating', 'created_at']
+
+        read_only_fields=['mentor','thumbnail']
+
+    def validate_price(self,value):
+        if value<0: raise serializers.ValidationError('Price cannot be negative.')
+        return value
+
+    def validate_max_students(self,value):
+        if not 1<=value<=1000: raise serializers.ValidationError('Capacity must be 1-1000.')
+        return value
 
     def get_mentor_name(self, obj):
         return obj.mentor.get_full_name()
@@ -31,7 +41,14 @@ class BatchSerializer(serializers.ModelSerializer):
 
 
 class BatchDetailSerializer(BatchSerializer):
-    contents = ContentSerializer(many=True, read_only=True)
+    contents = serializers.SerializerMethodField()
+
+    def get_contents(self, obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        permitted = user and user.is_authenticated and (obj.mentor_id == user.id or obj.enrollments.filter(student=user, payment_status="completed").exists())
+        contents = obj.contents.all() if permitted else obj.contents.filter(is_preview=True)
+        return ContentSerializer(contents, many=True).data
 
     class Meta(BatchSerializer.Meta):
         fields = BatchSerializer.Meta.fields + ['contents']

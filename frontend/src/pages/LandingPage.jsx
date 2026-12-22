@@ -2,58 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Users, Star, Award, ArrowRight, Play, CheckCircle, ChevronDown, Sparkles, Globe, Heart } from 'lucide-react';
 
-const stats = [
-  { label: 'Verified Mentors', value: '2,400+', icon: '👨‍🏫' },
-  { label: 'Hours of Content', value: '18,000+', icon: '⏱️' },
-  { label: 'Success Stories', value: '12,000+', icon: '🏆' },
-  { label: 'Categories', value: '50+', icon: '📚' },
-];
-
-const testimonials = [
-  {
-    name: 'Ritu Sharma',
-    role: 'Student, B.Tech CSE',
-    text: 'Learning from Mr. Verma — a retired IIT professor — transformed my approach to problem-solving. No textbook can replace 35 years of real experience.',
-    avatar: 'RS',
-    stars: 5,
-  },
-  {
-    name: 'Col. Arun Kapoor (Retd.)',
-    role: 'Mentor, Leadership & Strategy',
-    text: 'Vridhi gave me a new purpose after retirement. Teaching young minds and learning about AI from them in return — it\'s the most fulfilling chapter of my life.',
-    avatar: 'AK',
-    stars: 5,
-  },
-  {
-    name: 'Priya Nair',
-    role: 'Student, Civil Services Aspirant',
-    text: 'The mentor who guided me had actually cracked UPSC 30 years ago. Her insights on current affairs and essay writing were priceless.',
-    avatar: 'PN',
-    stars: 5,
-  },
-];
-
 const features = [
   { icon: '🧠', title: 'Real-World Wisdom', desc: 'Learn from professionals who\'ve lived the challenges you\'re preparing to face.' },
   { icon: '🔄', title: 'Reverse Mentoring', desc: 'Students teach mentors modern digital skills — a true two-way exchange of knowledge.' },
-  { icon: '💚', title: 'Mental Wellness', desc: 'Sahayak module provides psychologist access, mood tracking, and anonymous vent rooms.' },
-  { icon: '📜', title: 'Industry Certificates', desc: 'Earn verified certificates signed by professionals for real project work.' },
-  { icon: '🤖', title: 'AI-Powered Matching', desc: 'Smart algorithm pairs you with the perfect mentor based on your goals and learning style.' },
-  { icon: '🎙️', title: 'Voice-First Access', desc: 'Senior-friendly voice navigation makes the platform accessible for every mentor.' },
+  { icon: '💚', title: 'Mental Wellness', desc: 'Record private mood check-ins and use a personal reflection space.' },
+  { icon: '📜', title: 'Course Certificates', desc: 'Download a Vridhi completion certificate after finishing a course.' },
+  { icon: '🤖', title: 'Course Discovery', desc: 'Browse courses shared by approved mentors.' },
+  { icon: '🎙️', title: 'Live Sessions', desc: 'Join scheduled meetings using links shared by your mentor.' },
 ];
 
 const categories = ['Tech & AI', 'Civil Services', 'Life Skills', 'Business', 'Arts & Culture', 'Mental Wellness', 'Science', 'Finance'];
 
 export default function LandingPage() {
   const navigate = useNavigate();
-  const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const interval = setInterval(() => setActiveTestimonial(p => (p + 1) % testimonials.length), 4000);
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
-    return () => { clearInterval(interval); window.removeEventListener('scroll', handleScroll); };
+    return () => { window.removeEventListener('scroll', handleScroll); };
   }, []);
 
   return (
@@ -78,7 +45,7 @@ export default function LandingPage() {
         <div style={{ position: 'absolute', top: -100, left: -100, width: 500, height: 500, background: 'radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', top: 50, right: -100, width: 400, height: 400, background: 'radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
-        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 60, alignItems: 'center' }}>
           <div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 20, padding: '8px 16px', marginBottom: 24 }}>
               <Sparkles size={14} color="#F59E0B" />
@@ -100,7 +67,7 @@ export default function LandingPage() {
               </button>
             </div>
             <div style={{ display: 'flex', gap: 24, marginTop: 40 }}>
-              {['No credit card required', 'Free for students', 'Verified mentors only'].map(t => (
+              {['No credit card required', 'Free enrollment available', 'Verified mentors only'].map(t => (
                 <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <CheckCircle size={14} color="#10B981" />
                   <span style={{ color: '#64748b', fontSize: 13 }}>{t}</span>
@@ -109,73 +76,9 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Hero cards visual */}
-          <div style={{ position: 'relative', height: 480 }}>
-            {/* Featured mentor card */}
-            <div className="glass card-hover animate-float" style={{ position: 'absolute', top: 20, right: 0, width: 300, padding: 24 }}>
-              <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', marginBottom: 16 }}>
-                <div className="avatar" style={{ width: 56, height: 56, fontSize: 20, flexShrink: 0 }}>AK</div>
-                <div>
-                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Dr. Ashok Kumar</div>
-                  <div style={{ color: '#94a3b8', fontSize: 13 }}>Ex-ISRO Scientist • 35 yrs exp</div>
-                  <span className="badge-gold" style={{ marginTop: 6, display: 'inline-block' }}>Gold Mentor ⭐</span>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-                {['Aerospace', 'Robotics', 'STEM'].map(t => <span key={t} className="tag" style={{ fontSize: 11 }}>{t}</span>)}
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#94a3b8', fontSize: 13 }}>
-                <span>⭐ 4.9 (284 reviews)</span>
-                <span>👥 1,200 students</span>
-              </div>
-            </div>
-
-            {/* Stats mini card */}
-            <div className="glass" style={{ position: 'absolute', bottom: 80, left: 0, padding: '16px 20px', display: 'flex', gap: 20 }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#60a5fa' }}>2.4K</div>
-                <div style={{ color: '#64748b', fontSize: 12 }}>Mentors</div>
-              </div>
-              <div style={{ width: 1, background: 'rgba(255,255,255,0.1)' }} />
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#10B981' }}>12K</div>
-                <div style={{ color: '#64748b', fontSize: 12 }}>Students</div>
-              </div>
-              <div style={{ width: 1, background: 'rgba(255,255,255,0.1)' }} />
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#F59E0B' }}>98%</div>
-                <div style={{ color: '#64748b', fontSize: 12 }}>Satisfaction</div>
-              </div>
-            </div>
-
-            {/* Live session badge */}
-            <div className="glass" style={{ position: 'absolute', top: 160, left: 20, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#10B981', boxShadow: '0 0 8px #10B981' }} />
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Live Session in Progress</span>
-            </div>
-
-            {/* Mood tracker pill */}
-            <div className="glass" style={{ position: 'absolute', bottom: 20, right: 20, padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 20 }}>💚</span>
-              <div>
-                <div style={{ fontSize: 12, color: '#64748b' }}>Sahayak Wellness</div>
-                <div style={{ fontSize: 13, fontWeight: 600 }}>Daily check-in ready</div>
-              </div>
-            </div>
+          <div className="glass" style={{padding:32,borderRadius:24}}>
+            {features.slice(0,3).map(f=><div key={f.title} style={{marginBottom:24}}><h3 style={{fontSize:22,fontWeight:700}}>{f.icon} {f.title}</h3><p style={{color:'#94a3b8',marginTop:8}}>{f.desc}</p></div>)}
           </div>
-        </div>
-      </section>
-
-      {/* STATS */}
-      <section style={{ padding: '60px 40px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
-          {stats.map(s => (
-            <div key={s.label} className="stat-card" style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 36, marginBottom: 8 }}>{s.icon}</div>
-              <div style={{ fontSize: 32, fontWeight: 800, fontFamily: 'Poppins', background: 'linear-gradient(135deg, #60a5fa, #a78bfa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: 4 }}>{s.value}</div>
-              <div style={{ color: '#64748b', fontSize: 14 }}>{s.label}</div>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -186,14 +89,14 @@ export default function LandingPage() {
             <h2 style={{ fontSize: 42, fontWeight: 800, fontFamily: 'Poppins', marginBottom: 16 }}>Choose Your Path</h2>
             <p style={{ color: '#94a3b8', fontSize: 18 }}>Two journeys, one purpose — mutual growth across generations</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: 32 }}>
             {/* Student card */}
             <div className="card-hover" style={{ background: 'linear-gradient(135deg, rgba(37,99,235,0.15), rgba(99,102,241,0.1))', border: '1px solid rgba(37,99,235,0.3)', borderRadius: 24, padding: 48, cursor: 'pointer' }} onClick={() => navigate('/signup?role=student')}>
               <div style={{ fontSize: 56, marginBottom: 24 }}>🎓</div>
               <h3 style={{ fontSize: 28, fontWeight: 700, fontFamily: 'Poppins', marginBottom: 12 }}>For Students</h3>
               <p style={{ color: '#94a3b8', marginBottom: 32, lineHeight: 1.7 }}>Connect with verified experts, enroll in experience-backed courses, track your growth, and build a portfolio of real-world achievements.</p>
               <ul style={{ listStyle: 'none', marginBottom: 36 }}>
-                {['Access 2,400+ verified mentors', 'Learn at ₹100 per batch', 'Earn professional certificates', 'Mental wellness support (Sahayak)', 'Earn scholarship points via Reverse Mentoring'].map(item => (
+                {['Discover approved mentors', 'Enroll in available free batches', 'Earn course completion certificates', 'Private mood check-ins (Sahayak)', 'Share skills via Reverse Mentoring'].map(item => (
                   <li key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12, color: '#cbd5e1', fontSize: 14 }}>
                     <CheckCircle size={16} color="#10B981" style={{ flexShrink: 0 }} /> {item}
                   </li>
@@ -208,9 +111,9 @@ export default function LandingPage() {
             <div className="card-hover" style={{ background: 'linear-gradient(135deg, rgba(245,158,11,0.12), rgba(239,68,68,0.08))', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 24, padding: 48, cursor: 'pointer' }} onClick={() => navigate('/signup?role=mentor')}>
               <div style={{ fontSize: 56, marginBottom: 24 }}>🏅</div>
               <h3 style={{ fontSize: 28, fontWeight: 700, fontFamily: 'Poppins', marginBottom: 12 }}>For Mentors</h3>
-              <p style={{ color: '#94a3b8', marginBottom: 32, lineHeight: 1.7 }}>Share decades of expertise, stay digitally engaged, earn income, and leave a lasting legacy for the next generation.</p>
+              <p style={{ color: '#94a3b8', marginBottom: 32, lineHeight: 1.7 }}>Share decades of expertise, stay digitally engaged, and leave a lasting legacy for the next generation.</p>
               <ul style={{ listStyle: 'none', marginBottom: 36 }}>
-                {['Create batches & earn 70% revenue', 'Verify credentials once — stay forever', 'Host live sessions with WebRTC', 'Earn karma points & mentor badges', 'Post legacy projects for real impact'].map(item => (
+                {['Create and publish courses', 'Submit credentials for approval', 'Schedule live sessions with meeting links', 'Share your expertise', 'Post legacy projects for real impact'].map(item => (
                   <li key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12, color: '#cbd5e1', fontSize: 14 }}>
                     <CheckCircle size={16} color="#F59E0B" style={{ flexShrink: 0 }} /> {item}
                   </li>
@@ -228,7 +131,7 @@ export default function LandingPage() {
       <section style={{ padding: '60px 40px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', textAlign: 'center' }}>
           <h2 style={{ fontSize: 36, fontWeight: 800, fontFamily: 'Poppins', marginBottom: 16 }}>Explore Categories</h2>
-          <p style={{ color: '#94a3b8', marginBottom: 40 }}>50+ domains covered by real-world experts</p>
+          <p style={{ color: '#94a3b8', marginBottom: 40 }}>Explore topics from technology to life skills</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
             {categories.map(cat => (
               <button key={cat} onClick={() => navigate('/signup?role=student')} className="btn-ghost" style={{ padding: '10px 20px', fontSize: 14 }}>{cat}</button>
@@ -244,7 +147,7 @@ export default function LandingPage() {
             <h2 style={{ fontSize: 42, fontWeight: 800, fontFamily: 'Poppins', marginBottom: 16 }}>Why Vridhi is Different</h2>
             <p style={{ color: '#94a3b8', fontSize: 18 }}>Built with empathy, accessibility, and genuine human connection</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', gap: 24 }}>
             {features.map(f => (
               <div key={f.title} className="glass card-hover" style={{ padding: 32 }}>
                 <div style={{ fontSize: 40, marginBottom: 16 }}>{f.icon}</div>
@@ -256,29 +159,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section style={{ padding: '80px 40px' }}>
-        <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center' }}>
-          <h2 style={{ fontSize: 42, fontWeight: 800, fontFamily: 'Poppins', marginBottom: 48 }}>What Our Community Says</h2>
-          <div className="glass" style={{ padding: 48, minHeight: 240 }}>
-            <div style={{ fontSize: 40, marginBottom: 20 }}>"</div>
-            <p style={{ fontSize: 18, lineHeight: 1.8, color: '#cbd5e1', marginBottom: 32 }}>{testimonials[activeTestimonial].text}</p>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-              <div className="avatar" style={{ width: 48, height: 48, fontSize: 16 }}>{testimonials[activeTestimonial].avatar}</div>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontWeight: 700 }}>{testimonials[activeTestimonial].name}</div>
-                <div style={{ color: '#64748b', fontSize: 13 }}>{testimonials[activeTestimonial].role}</div>
-              </div>
-              <div style={{ marginLeft: 8 }}>{'⭐'.repeat(testimonials[activeTestimonial].stars)}</div>
-            </div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 24 }}>
-            {testimonials.map((_, i) => (
-              <button key={i} onClick={() => setActiveTestimonial(i)} style={{ width: i === activeTestimonial ? 24 : 8, height: 8, borderRadius: 4, border: 'none', cursor: 'pointer', background: i === activeTestimonial ? '#2563EB' : 'rgba(255,255,255,0.2)', transition: 'all 0.3s ease' }} />
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* CTA FOOTER */}
       <section style={{ padding: '80px 40px', borderTop: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
