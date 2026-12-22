@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -15,17 +15,17 @@ api.interceptors.response.use(
   (res) => res,
   async (err) => {
     const original = err.config;
-    if (err.response?.status === 401 && !original._retry) {
+    if (err.response?.status === 401 && original && !original._retry && !original.url?.includes('/auth/login/')) {
       original._retry = true;
       const refresh = localStorage.getItem('vridhi_refresh');
       if (refresh) {
         try {
-          const { data } = await axios.post('/api/auth/token/refresh/', { refresh });
+          const { data } = await axios.post((import.meta.env.VITE_API_BASE_URL || '/api') + '/auth/token/refresh/', { refresh });
           localStorage.setItem('vridhi_token', data.access);
           original.headers.Authorization = `Bearer ${data.access}`;
           return api(original);
         } catch {
-          localStorage.clear();
+          ['vridhi_token', 'vridhi_refresh', 'vridhi_user'].forEach(key => localStorage.removeItem(key));
           window.location.href = '/login';
         }
       }
@@ -62,15 +62,16 @@ export const batchAPI = {
   update: (id, data) => api.patch(`/batches/${id}/`, data),
   delete: (id) => api.delete(`/batches/${id}/`),
   enroll: (id) => api.post(`/batches/${id}/enroll/`),
-  uploadContent: (id, formData) => api.post(`/batches/${id}/content/`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  }),
+  uploadContent: (id, data) => api.post(`/batches/${id}/content/`, data),
+  sessions: (id)=>api.get(`/batches/${id}/sessions/`),
+  createSession: (id,data)=>api.post(`/batches/${id}/sessions/`,data),
 };
 
 // Progress
 export const progressAPI = {
   getMyEnrollments: () => api.get('/enrollments/'),
-  updateProgress: (contentId, data) => api.patch(`/progress/${contentId}/`, data),
+  certificate: (id)=>api.get(`/enrollments/${id}/certificate/`,{responseType:'blob'}),
+  updateProgress: (contentId, data) => api.patch(`/enrollments/progress/${contentId}/`, data),
 };
 
 // Wellness

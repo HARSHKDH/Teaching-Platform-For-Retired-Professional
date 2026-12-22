@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Eye, EyeOff, Upload, CheckCircle, AlertCircle, X, ArrowLeft, ArrowRight, User, Briefcase, GraduationCap, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
+import { authAPI } from '../api';
 
 const CATEGORIES = ['Technology & AI', 'Civil Services', 'Life Skills', 'Business & Finance', 'Arts & Culture', 'Mental Wellness', 'Science & Research', 'Education'];
 const DOC_TYPES = [
@@ -43,9 +44,9 @@ export default function SignupPage() {
 
   const handleFileUpload = (docKey, file) => {
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) { toast.error('File must be under 10MB'); return; }
+    if (file.size > 1024 * 1024) { toast.error('File must be under 1 MB'); return; }
     setUploadedDocs(d => ({ ...d, [docKey]: file }));
-    toast.success(`${file.name} uploaded!`);
+    toast.success(`${file.name} selected.`);
   };
 
   const validateStep = () => {
@@ -83,25 +84,24 @@ export default function SignupPage() {
     if (!validateStep()) return;
     setLoading(true);
     try {
-      // Simulate API call — replace with real authAPI.signup call
-      await new Promise(r => setTimeout(r, 1500));
-      const mockUser = {
-        id: Date.now(), first_name: form.first_name, last_name: form.last_name,
-        email: form.email, user_type: role,
-        verification_status: role === 'mentor' ? 'pending' : 'approved',
-        badge_level: role === 'mentor' ? 'Bronze Sage' : null,
-        karma_points: 0,
+
+      const payload = {
+        first_name: form.first_name, last_name: form.last_name, email: form.email,
+        password: form.password, confirm_password: form.confirm_password,
+        user_type: role, phone: form.phone, location: form.location,
+        ...(role==='mentor'?{bio:form.bio,expertise_areas:form.expertise_areas,years_experience:Number(form.years_experience),last_organization:form.current_org,education:form.education,linkedin_url:form.linkedin_url}:{}),
+        goals: form.goals, interests: form.interests.split(',').map(x => x.trim()).filter(Boolean),
+        education_level: form.education_level
       };
-      if (role === 'mentor') {
-        toast.success('Application submitted! You\'ll be notified once verified.');
-        login(mockUser, 'mock_token_' + Date.now(), 'mock_refresh');
-        navigate('/pending-verification');
-      } else {
-        toast.success(`Welcome to Vridhi, ${form.first_name}! 🌱`);
-        login(mockUser, 'mock_token_' + Date.now(), 'mock_refresh');
-        navigate('/student/dashboard');
-      }
-    } catch (err) {
+      await authAPI.signup(payload);
+      const { data } = await authAPI.login({ email: form.email, password: form.password });
+      login(data.user, data.access, data.refresh);
+      if(role==='mentor'){
+        const docs=new FormData(); Object.entries(uploadedDocs).forEach(([key,file])=>docs.append(key,file));
+        try{await authAPI.uploadDocs(docs);toast.success('Documents submitted privately.');}catch{toast.error('Account created; please retry document submission on the verification page.');}
+      }else toast.success('Account created.');
+      navigate(role==='mentor'?'/pending-verification':'/student/dashboard');
+    } catch {
       toast.error('Signup failed. Please try again.');
     } finally {
       setLoading(false);
@@ -304,7 +304,7 @@ export default function SignupPage() {
           {step === 2 && role === 'mentor' && (
             <div>
               <h3 style={{ fontWeight: 700, fontSize: 18, marginBottom: 8 }}>Upload Credentials</h3>
-              <p style={{ color: '#94a3b8', fontSize: 14, marginBottom: 28 }}>These documents will be reviewed by our admin team. Accepted formats: PDF, JPG, PNG (max 10MB each)</p>
+              <p style={{ color: '#94a3b8', fontSize: 14, marginBottom: 28 }}>These documents will be reviewed by our admin team. Accepted formats: PDF, JPG, PNG (max 1 MB each)</p>
               {errors.docs && (
                 <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, padding: '12px 16px', color: '#ef4444', fontSize: 14, marginBottom: 20, display: 'flex', gap: 8, alignItems: 'center' }}>
                   <AlertCircle size={16} /> {errors.docs}
@@ -318,7 +318,7 @@ export default function SignupPage() {
                   </label>
                   <p style={{ color: '#64748b', fontSize: 12, marginBottom: 8 }}>{doc.desc}</p>
                   <label className="upload-zone" style={{ display: 'block', cursor: 'pointer' }}>
-                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" style={{ display: 'none' }} onChange={e => handleFileUpload(doc.key, e.target.files?.[0])} />
+                    <input type="file" accept=".pdf" style={{ display: 'none' }} onChange={e => handleFileUpload(doc.key, e.target.files?.[0])} />
                     {uploadedDocs[doc.key] ? (
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
                         <CheckCircle size={24} color="#10B981" />
@@ -331,7 +331,7 @@ export default function SignupPage() {
                       <div>
                         <Upload size={28} style={{ margin: '0 auto 10px', color: '#475569', display: 'block' }} />
                         <div style={{ color: '#94a3b8', fontSize: 14, fontWeight: 500 }}>Drag & drop or click to upload</div>
-                        <div style={{ color: '#475569', fontSize: 12, marginTop: 4 }}>PDF, JPG, PNG up to 10MB</div>
+                        <div style={{ color: '#475569', fontSize: 12, marginTop: 4 }}>PDF, JPG, PNG up to 1 MB</div>
                       </div>
                     )}
                   </label>

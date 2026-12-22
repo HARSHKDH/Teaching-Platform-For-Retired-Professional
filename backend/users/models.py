@@ -67,7 +67,8 @@ class VerificationDocument(models.Model):
     ]
     mentor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='verification_docs')
     document_type = models.CharField(max_length=20, choices=DOC_TYPES)
-    file = models.FileField(upload_to='verification_docs/')
+    file = models.FileField(upload_to='verification_docs/', blank=True)
+    private_data = models.BinaryField(blank=True, null=True)
     original_filename = models.CharField(max_length=255)
     uploaded_at = models.DateTimeField(auto_now_add=True)
     admin_notes = models.TextField(blank=True)

@@ -1,4 +1,7 @@
 from django.contrib.auth import get_user_model
+from django.http import HttpResponse
+from django.db import transaction
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework import generics, status, permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -9,11 +12,18 @@ from .models import VerificationDocument
 User = get_user_model()
 
 
+class LoginThrottle(AnonRateThrottle):
+    scope='login'
+class RegisterThrottle(AnonRateThrottle):
+    scope='register'
+
 class CustomTokenObtainPairView(TokenObtainPairView):
+    throttle_classes=[LoginThrottle]
     serializer_class = CustomTokenObtainPairSerializer
 
 
 class RegisterView(generics.CreateAPIView):
+    throttle_classes=[RegisterThrottle]
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
@@ -46,14 +56,15 @@ class MentorListView(generics.ListAPIView):
         category = self.request.query_params.get('category')
         search = self.request.query_params.get('search')
         if category and category != 'All':
-            qs = qs.filter(expertise_areas__contains=category)
+            qs = qs.filter(expertise_areas__icontains=category)
         if search:
-            qs = qs.filter(first_name__icontains=search) | qs.filter(last_name__icontains=search) | qs.filter(bio__icontains=search)
+            from django.db.models import Q
+            qs = qs.filter(Q(first_name__icontains=search) | Q(last_name__icontains=search) | Q(bio__icontains=search))
         return qs
 
 
 class MentorDetailView(generics.RetrieveAPIView):
-    serializer_class = UserSerializer
+    serializer_class = MentorListSerializer
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
@@ -111,7 +122,7 @@ def pending_mentors(request):
             'education': m.education,
             'verification_status': m.verification_status,
             'date_joined': m.date_joined,
-            'docs': [{'type': d.document_type, 'filename': d.original_filename} for d in docs],
+            'docs': [{'id':d.id,'type': d.document_type, 'filename': d.original_filename} for d in docs],
         })
     return Response(data)
 
@@ -121,6 +132,8 @@ def pending_mentors(request):
 def approve_mentor(request, pk):
     try:
         mentor = User.objects.get(pk=pk, user_type='mentor')
+        if not {'degree','experience'}.issubset(set(mentor.verification_docs.filter(private_data__isnull=False).values_list('document_type',flat=True))):
+            return Response({'error':'Required verification documents are missing.'},status=400)
         mentor.verification_status = 'approved'
         mentor.badge_level = 'Bronze Sage'
         mentor.save()
@@ -150,3 +163,39 @@ def platform_stats(request):
         'total_mentors': User.objects.filter(user_type='mentor', verification_status='approved').count(),
         'pending_mentors': User.objects.filter(user_type='mentor', verification_status='pending').count(),
     })
+
+@api_view(['POST'])
+def upload_documents(request):
+    user=request.user
+    if user.user_type!='mentor' or user.verification_status=='approved':
+        return Response({'error':'Only unapproved mentors can submit verification documents.'},status=403)
+    documents=[]
+    for kind in ('degree','experience','certification'):
+        file=request.FILES.get(kind)
+        if file:
+            if file.size>1024*1024 or not file.name.lower().endswith('.pdf'):
+                return Response({'error':'Documents must be PDF files under 1 MB each.'},status=400)
+            body=file.read()
+            if not body.startswith(b'%PDF-'):
+                return Response({'error':'Invalid PDF.'},status=400)
+            documents.append((kind,file.name,body))
+    if not {'degree','experience'}.issubset({d[0] for d in documents}):
+        return Response({'error':'Degree and experience documents required.'},status=400)
+    with transaction.atomic():
+        for kind,name,body in documents:
+            VerificationDocument.objects.filter(mentor=user,document_type=kind).delete()
+            VerificationDocument.objects.create(mentor=user,document_type=kind,original_filename=name[:255],private_data=body)
+        user.verification_status='pending'
+        user.save(update_fields=['verification_status'])
+    return Response({'message':'Documents submitted privately.'},status=201)
+
+@api_view(['GET'])
+@permission_classes([permissions.IsAdminUser])
+def download_document(request,pk):
+    doc=VerificationDocument.objects.filter(pk=pk,private_data__isnull=False).first()
+    if not doc: return Response({'error':'Not found'},status=404)
+    response=HttpResponse(bytes(doc.private_data),content_type='application/pdf')
+    response['Content-Disposition']=f'attachment; filename="verification-{doc.id}.pdf"'
+    response['Cache-Control']='no-store'
+    response['X-Content-Type-Options']='nosniff'
+    return response
