@@ -44,6 +44,17 @@ Vridhi tackles both problems with one connection: retired professionals become m
 | Database | SQLite (Django's default) — PostgreSQL optional for production |
 | Supporting | `django-cors-headers` (CORS), `Pillow` (image handling), `python-dotenv` (configuration) |
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A[React / Vite interface] --> B[Django REST API]
+    B --> C[JWT and role-based accounts]
+    B --> D[Courses and mentorship]
+    B --> E[Legacy and well-being modules]
+    B --> F[(Database)]
+```
+
 ## Project structure
 
 ```
@@ -136,3 +147,8 @@ A typical journey through the platform:
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Local verification
+
+Use synthetic mentor and student accounts to test sign-up, approval, course enrollment and navigation. Run `python manage.py check` and `python manage.py test` from `backend`, then `npm run lint` and `npm run build` from `frontend`. Payment and live-session behavior depend on configuration; do not use real payment or personal information in a public demonstration.
