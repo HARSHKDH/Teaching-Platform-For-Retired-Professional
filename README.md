@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/HARSHKDH/Teaching-Platform-For-Retired-Professional/actions/workflows/ci.yml/badge.svg)](https://github.com/HARSHKDH/Teaching-Platform-For-Retired-Professional/actions/workflows/ci.yml) · [Workflow results and preview artifacts](https://github.com/HARSHKDH/Teaching-Platform-For-Retired-Professional/actions/workflows/ci.yml) · [Author portfolio](https://harshkdh.github.io/)
 
-**Verification:** Django checks/test runner, frontend lint reporting and production build. Existing lint findings are reported as advisory and do not block the independent build.
+**Verification:** Django checks/test runner, frontend ESLint and production build.
 
 **Demo scope:** Frontend preview only; complete mentorship workflows require the backend. When a preview job succeeds, its screenshot is available under the workflow run’s Artifacts section.
 

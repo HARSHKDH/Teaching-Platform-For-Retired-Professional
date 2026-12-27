@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Eye, EyeOff, Upload, CheckCircle, AlertCircle, X, ArrowLeft, ArrowRight, User, Briefcase, GraduationCap, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function VoiceTextarea({ value, onChange, name, placeholder, rows = 4, className = 'input-field' }) {
   const [isListening, setIsListening] = useState(false);
-  const [recognition, setRecognition] = useState(null);
+  const recognition = useRef(null);
 
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -38,19 +38,19 @@ export default function VoiceTextarea({ value, onChange, name, placeholder, rows
         setIsListening(false);
       };
 
-      setRecognition(rec);
+      recognition.current = rec;
     }
   }, [value, onChange, name]);
 
   const toggleListen = () => {
     if (isListening) {
-      recognition?.stop();
+      recognition.current?.stop();
       setIsListening(false);
       toast.success('Voice dictation stopped.');
     } else {
-      if (recognition) {
+      if (recognition.current) {
         try {
-          recognition.start();
+          recognition.current.start();
           setIsListening(true);
           toast.success('Listening... Speak now 🎙️');
         } catch (e) {

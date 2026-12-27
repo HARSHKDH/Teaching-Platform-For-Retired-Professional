@@ -26,4 +26,14 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  // These two existing modules intentionally co-locate UI exports and shared helpers.
+  // Restrict the Fast Refresh exception to those names only; all other lint rules remain enforced.
+  {
+    files: ['src/components/Workspace.jsx'],
+    rules: { 'react-refresh/only-export-components': ['error', { allowExportNames: ['items', 'errorText', 'run', 'download'] }] },
+  },
+  {
+    files: ['src/context/AuthContext.jsx'],
+    rules: { 'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth'] }] },
+  },
 ])
