@@ -1,5 +1,25 @@
 # Vridhi — Teaching Platform for Retired Professionals
 
+## Quick review
+
+[![CI](https://github.com/HARSHKDH/Teaching-Platform-For-Retired-Professional/actions/workflows/ci.yml/badge.svg)](https://github.com/HARSHKDH/Teaching-Platform-For-Retired-Professional/actions/workflows/ci.yml) · [Workflow results and preview artifacts](https://github.com/HARSHKDH/Teaching-Platform-For-Retired-Professional/actions/workflows/ci.yml) · [Author portfolio](https://harshkdh.github.io/)
+
+**Verification:** Django checks/test runner, frontend lint and production build.
+
+**Demo scope:** Frontend preview only; complete mentorship workflows require the backend. When a preview job succeeds, its screenshot is available under the workflow run’s Artifacts section.
+
+### Reproduce locally
+
+Requirements: Node.js 22 + Python 3.12. Run from the repository root; see the detailed setup below for environment variables and backend configuration.
+
+```bash
+cd frontend
+npm ci
+npm run build
+npm run dev
+```
+
+
 Vridhi is an intergenerational ed-tech platform that connects retired professionals with students. It turns decades of industry experience into Legacy Courses and live mentorship — giving students real-world guidance, and giving retired professionals a meaningful, socially engaged way to keep contributing after retirement.
 
 ## Why it exists
